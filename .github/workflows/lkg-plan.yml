@@ -1,12 +1,17 @@
 name: LKG plan zajęć (Telegram)
 
+# Dwa długie przebiegi dziennie (GitHub potrafi opóźniać krótkie crony o godziny):
+#  - ranny (~04:17–05:17 PL): rozkładówka 06:00 + przypomnienia do ~10:00
+#  - popołudniowy (~14:47–15:47 PL): przypomnienia do sesji wieczornych
+# Każdy przebieg czeka w środku do właściwej minuty i wysyła punktualnie (czas PL).
 on:
   schedule:
-    - cron: "*/10 * * * *"   # co 10 min; skrypt sam decyduje co i kiedy wysłać (czas PL)
+    - cron: "17 3 * * *"
+    - cron: "47 13 * * *"
   workflow_dispatch:
     inputs:
       date:
-        description: "Podgląd/wysyłka rozkładówki na datę RRRR-MM-DD (puste = tryb automatyczny)"
+        description: "Wyślij rozkładówkę na datę RRRR-MM-DD teraz (puste = tryb automatyczny: czeka i wysyła wg grafiku)"
         required: false
 
 concurrency:
@@ -19,7 +24,7 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,17 +38,13 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID || '-1003962638772' }}
           TELEGRAM_THREAD_ID: ${{ vars.TELEGRAM_THREAD_ID || '7' }}
         run: |
+          git config user.name "lkg-bot"
+          git config user.email "lkg-bot@users.noreply.github.com"
           if [ -n "${{ github.event.inputs.date }}" ]; then
             python lkg_plan.py --date "${{ github.event.inputs.date }}" --send
           else
-            python lkg_plan.py --cron --send --ahead 12
+            python lkg_plan.py --cron --send --ahead 340
           fi
-      - name: Zapisz stan wysłanych
-        run: |
-          git config user.name "lkg-bot"
-          git config user.email "lkg-bot@users.noreply.github.com"
-          git add state/sent.json 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "sent: $(date -u +%F_%H%M)" && git push)
       - uses: actions/upload-artifact@v4
         if: always()
         with:

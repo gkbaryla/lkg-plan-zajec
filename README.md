@@ -1,6 +1,6 @@
 # LKG – automatyczny plan zajęć
 
-Codziennie (czas polski):
+Codziennie (czas polski) – 2 przebiegi GitHub Actions dziennie, każdy czeka do właściwej minuty:
 - **06:00** – plakat z rozkładówką całego dnia + opis z linkami
 - **1 h przed** każdą sesją – przypomnienie (grafika + 1 link)
 - **5 min przed** – „startujemy” (grafika + 1 link)

@@ -315,7 +315,7 @@ def events_for(date, cfg):
     return sorted(ev, key=lambda e: e[0])
 
 
-LATE_OK = {"daily": dt.timedelta(minutes=90), "h1": dt.timedelta(minutes=25), "m5": dt.timedelta(minutes=5)}
+LATE_OK = {"daily": dt.timedelta(minutes=120), "h1": dt.timedelta(minutes=10), "m5": dt.timedelta(minutes=4)}
 
 
 def build(ev, out):
@@ -341,6 +341,7 @@ def cron(cfg, out, send, ahead_min):
     now = dt.datetime.now(TZ)
     evs = events_for(now.date(), cfg)
     todo = [e for e in evs if e[1] not in sent and now - LATE_OK[e[2]] <= e[0] <= now + dt.timedelta(minutes=ahead_min)]
+    print("Do wysłania:", [f"{e[0]:%H:%M} {e[1]}" for e in todo])
     for ev in todo:
         jpg, cap = build(ev, out)
         wait = (ev[0] - dt.datetime.now(TZ)).total_seconds()
@@ -354,6 +355,9 @@ def cron(cfg, out, send, ahead_min):
         print("WYSŁANO" if send else "(test) gotowe", ev[1])
         sent.append(ev[1])
         state_f.write_text(json.dumps(sent[-200:], indent=0))
+        if os.environ.get("GITHUB_ACTIONS"):
+            import subprocess
+            subprocess.run(f'git add state/sent.json && git commit -qm "sent {ev[1]}" && git pull -q --rebase && git push -q', shell=True)
     if not todo:
         print(f"{now:%Y-%m-%d %H:%M} PL – nic do wysłania.")
 
