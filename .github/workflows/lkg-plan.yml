@@ -30,8 +30,8 @@ jobs:
       - name: Wyślij
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID }}
-          TELEGRAM_THREAD_ID: ${{ vars.TELEGRAM_THREAD_ID }}
+          TELEGRAM_CHAT_ID: ${{ vars.TELEGRAM_CHAT_ID || '-1003962638772' }}
+          TELEGRAM_THREAD_ID: ${{ vars.TELEGRAM_THREAD_ID || '7' }}
         run: |
           if [ -n "${{ github.event.inputs.date }}" ]; then
             python lkg_plan.py --date "${{ github.event.inputs.date }}" --send

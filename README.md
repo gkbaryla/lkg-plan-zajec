@@ -15,8 +15,8 @@ Edytuj `schedule.json`:
 
 ## Ustawienia (Settings → Secrets and variables → Actions)
 - Secret `TELEGRAM_BOT_TOKEN` – token bota z @BotFather
-- Variable `TELEGRAM_CHAT_ID` = `-1003962638772`
-- Variable `TELEGRAM_THREAD_ID` = `7` (temat 🗓️ GRAFIK ZAJĘĆ)
+- (opcjonalnie) Variable `TELEGRAM_CHAT_ID` – domyślnie `-1003962638772`
+- (opcjonalnie) Variable `TELEGRAM_THREAD_ID` – domyślnie `7` (temat 🗓️ GRAFIK ZAJĘĆ)
 
 Bot musi być adminem grupy LKG ACADEMY z prawem wysyłania wiadomości.
 

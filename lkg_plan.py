@@ -209,7 +209,10 @@ def make_caption(date, items):
 # ---------------------------------------------------------------- telegram
 def tg_send(photo, caption):
     import requests
-    tok = os.environ["TELEGRAM_BOT_TOKEN"]
+    tok = os.environ.get("TELEGRAM_BOT_TOKEN")
+    if not tok:
+        print("Brak TELEGRAM_BOT_TOKEN – pomijam wysyłkę (dodaj secret w GitHubie).")
+        return
     chat = os.environ["TELEGRAM_CHAT_ID"]
     thread = os.environ.get("TELEGRAM_THREAD_ID")
     base = f"https://api.telegram.org/bot{tok}"
@@ -349,6 +352,8 @@ def cron(cfg, out, send, ahead_min):
         if wait > 0:
             print(f"Czekam {wait/60:.1f} min do {ev[0]:%H:%M} ({ev[1]})")
             time.sleep(wait)
+        if send and not os.environ.get("TELEGRAM_BOT_TOKEN"):
+            print("Brak tokena – nic nie wysyłam."); return
         if send:
             tg_send(jpg, cap)
         print("WYSŁANO" if send else "(test) gotowe", ev[1])
