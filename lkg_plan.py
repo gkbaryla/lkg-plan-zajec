@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""LKG – plan zajęć na dziś: plakat + opis + (opcjonalnie) wysyłka na Telegram.
+
+Użycie:
+  python lkg_plan.py                  # dzisiejsza data (Europe/Warsaw), tylko generuje
+  python lkg_plan.py --date 2026-12-06
+  python lkg_plan.py --send           # generuje i wysyła (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TELEGRAM_THREAD_ID)
+"""
+import argparse, datetime as dt, json, os, sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent
+A = ROOT / "assets"
+F = ROOT / "fonts"
+TZ = ZoneInfo("Europe/Warsaw")
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+DNI = ["PONIEDZIAŁEK", "WTOREK", "ŚRODA", "CZWARTEK", "PIĄTEK", "SOBOTA", "NIEDZIELA"]
+MIES = ["STYCZNIA", "LUTEGO", "MARCA", "KWIETNIA", "MAJA", "CZERWCA", "LIPCA",
+        "SIERPNIA", "WRZEŚNIA", "PAŹDZIERNIKA", "LISTOPADA", "GRUDNIA"]
+YEL = np.array([20, 196, 255], np.float32)   # BGR
+WHITE = np.array([255, 255, 255], np.float32)
+BLACK = np.array([6, 4, 3], np.float32)
+
+
+def font(name, var, size=200):
+    f = ImageFont.truetype(str(F / name), size)
+    if var:
+        f.set_variation_by_name(var)
+    return f
+
+
+FB = lambda: font("Montserrat.ttf", "ExtraBold")
+FI = lambda: font("Montserrat-Italic.ttf", "ExtraBold Italic")
+
+
+def text_mask(t, f, cap_h, slant=0.0):
+    """Render text -> float alpha mask; scaled so that capital height == cap_h px."""
+    can = Image.new("L", (int(f.size * (len(t) + 2)), int(f.size * 1.8)), 0)
+    d = ImageDraw.Draw(can)
+    d.text((f.size // 2, f.size // 3), t, font=f, fill=255)
+    a = np.asarray(can, np.float32) / 255
+    # cap height reference from "H"
+    ref = Image.new("L", (f.size * 2, int(f.size * 1.8)), 0)
+    ImageDraw.Draw(ref).text((f.size // 2, f.size // 3), "H", font=f, fill=255)
+    r = np.asarray(ref) > 100
+    ry = np.where(r.any(1))[0]
+    cap_top, cap_px = ry.min(), ry.max() - ry.min() + 1
+    ys = np.where(a.max(1) > 0.1)[0]
+    xs = np.where(a.max(0) > 0.1)[0]
+    top = min(ys.min(), cap_top)
+    a = a[top:ys.max() + 1, xs.min():xs.max() + 1]
+    s = cap_h / cap_px
+    a = cv2.resize(a, (max(1, round(a.shape[1] * s)), max(1, round(a.shape[0] * s))), interpolation=cv2.INTER_AREA)
+    off = round((cap_top - top) * s)  # pixels above cap top (accents)
+    return a, off
+
+
+def blend(img, a, x, y, col, opacity=1.0):
+    h, w = a.shape
+    H, W = img.shape[:2]
+    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
+    if x1 <= x0 or y1 <= y0:
+        return
+    aa = a[y0 - y:y1 - y, x0 - x:x1 - x][..., None] * opacity
+    img[y0:y1, x0:x1, :3] = img[y0:y1, x0:x1, :3] * (1 - aa) + col * aa
+
+
+def put_text(img, t, f, cap_h, x, y_cap, col, anchor="l", max_w=None, glow=None):
+    a, off = text_mask(t, f, cap_h)
+    if max_w and a.shape[1] > max_w:
+        a = cv2.resize(a, (max_w, a.shape[0]), interpolation=cv2.INTER_AREA)
+    w = a.shape[1]
+    xx = x - w // 2 if anchor == "c" else (x - w if anchor == "r" else x)
+    if glow is not None:
+        g = cv2.GaussianBlur(a, (0, 0), 6)
+        blend(img, g, xx, y_cap - off, glow, 0.35)
+    blend(img, a, xx, y_cap - off, col)
+    return w
+
+
+# ---------------------------------------------------------------- card
+CARD_W, CARD_H = 1110, 226
+
+
+def make_card(sess, edu, time_str):
+    card = cv2.imread(str(A / "card.png"), cv2.IMREAD_UNCHANGED).astype(np.float32)
+    rgb, alpha = card[..., :3].copy(), card[..., 3] / 255
+    H, W = alpha.shape
+    poly = np.array([(48, 10), (W - 48, 10), (W - 18, 40), (W - 18, H - 40), (W - 48, H - 10),
+                     (48, H - 10), (18, H - 40), (18, 40)], np.int32)
+    inner = np.zeros((H, W), np.uint8)
+    cv2.fillPoly(inner, [poly], 255)
+    inner = cv2.erode(inner, np.ones((7, 7), np.uint8)).astype(np.float32) / 255
+    # gold glow behind portrait
+    yy, xx = np.mgrid[0:H, 0:W]
+    glow = np.exp(-(((xx - 170) / 150.0) ** 2 + ((yy - 150) / 120.0) ** 2)) * 0.85
+    glow *= inner
+    rgb = rgb * (1 - glow[..., None]) + np.array([0, 150, 255], np.float32) * glow[..., None]
+    # portrait
+    p = cv2.imread(str(A / edu["photo"]), cv2.IMREAD_UNCHANGED).astype(np.float32)
+    ph = 212
+    s = ph / p.shape[0]
+    p = cv2.resize(p, (round(p.shape[1] * s), ph), interpolation=cv2.INTER_AREA)
+    pw = p.shape[1]
+    if pw > 290:
+        cx = pw // 2
+        p = p[:, cx - 145:cx + 145].copy()
+        pw = 290
+        fade = np.clip(np.minimum(np.arange(pw), pw - 1 - np.arange(pw)) / 40.0, 0, 1)
+        p[..., 3] *= fade[None, :]
+    px, py = 175 - pw // 2, H - 10 - ph
+    pa = p[..., 3] / 255 * inner[py:py + ph, px:px + pw]
+    region = rgb[py:py + ph, px:px + pw]
+    region[:] = region * (1 - pa[..., None]) + p[..., :3] * pa[..., None]
+    # names
+    fb = FB()
+    nx = 405
+    sub = edu.get("subtitle")
+    y1, y2 = (62, 108) if sub else (74, 122)
+    put_text(rgb, edu["first"], fb, 30, nx, y1, WHITE, "c", max_w=165)
+    put_text(rgb, edu["last"], fb, 35, nx, y2, YEL, "c", max_w=165)
+    if sub:
+        put_text(rgb, sub, fb, 15, nx, 160, WHITE, "c", max_w=165)
+    # time
+    put_text(rgb, time_str, fb, 46, 597, 98, YEL, "c", max_w=170)
+    put_text(rgb, "(PL)", fb, 22, 597, 160, WHITE, "c")
+    # topic
+    fi = FI()
+    lines = sess["title"]
+    n = len(lines)
+    cap = {1: 40, 2: 38, 3: 30, 4: 26}[min(n, 4)]
+    lh = cap * 1.38
+    total = cap + lh * (n - 1)
+    ytop = int(H / 2 - total / 2)
+    for i, ln in enumerate(lines):
+        put_text(rgb, ln, fi, cap, 728, int(ytop + i * lh), WHITE, max_w=232)
+    # icon
+    ic = cv2.imread(str(A / f"i_{sess['icon']}.png"), 0).astype(np.float32) / 255
+    s = min(92 / ic.shape[0], 104 / ic.shape[1])
+    ic = cv2.resize(ic, (round(ic.shape[1] * s), round(ic.shape[0] * s)), interpolation=cv2.INTER_AREA)
+    blend(rgb, ic, 1022 - ic.shape[1] // 2, H // 2 - ic.shape[0] // 2, YEL)
+    alpha = np.maximum(alpha, glow)
+    return np.dstack([rgb, alpha * 255])
+
+
+# ---------------------------------------------------------------- poster
+def sessions_for(date, cfg):
+    key = date.isoformat()
+    if key in cfg.get("overrides", {}):
+        items = cfg["overrides"][key]
+    else:
+        items = cfg["weekly"][DAYS[date.weekday()]]
+    out = []
+    for t, sid in sorted(items, key=lambda x: x[0]):
+        s = cfg["sessions"][sid]
+        out.append((t, sid, s, cfg["educators"][s["who"]]))
+    return out
+
+
+def make_poster(date, items, out_path, label=None):
+    bg = cv2.imread(str(A / "bg.png")).astype(np.float32)
+    H, W = bg.shape[:2]
+    # date in banner
+    label = label or f"{DNI[date.weekday()]}, {date.day} {MIES[date.month - 1]} {date.year}"
+    put_text(bg, label, FI(), 36, 503, 208, BLACK, "c", max_w=600)
+    # cards
+    n = len(items)
+    top, bot = 282, 1010
+    avail = bot - top
+    gap = 26 if n <= 3 else 14
+    sc = min(1.0, (avail - gap * (n - 1)) / (n * CARD_H))
+    ch, cw = round(CARD_H * sc), round(CARD_W * sc)
+    total = n * ch + (n - 1) * gap
+    y = top + (avail - total) // 2
+    for t, sid, s, e in items:
+        c = make_card(s, e, t)
+        c = cv2.resize(c, (cw, ch), interpolation=cv2.INTER_AREA)
+        x = (W - cw) // 2
+        a = c[..., 3:] / 255
+        bg[y:y + ch, x:x + cw] = bg[y:y + ch, x:x + cw] * (1 - a) + c[..., :3] * a
+        y += ch + gap
+    cv2.imwrite(str(out_path), np.clip(bg, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 93])
+    return out_path
+
+
+# ---------------------------------------------------------------- caption
+def make_caption(date, items):
+    dzien = DNI[date.weekday()].capitalize()
+    mies = MIES[date.month - 1].lower()
+    L = ["🚀 LKG – PLAN ZAJĘĆ NA DZIŚ!", "",
+         f"📅 {dzien}, {date.day} {mies} {date.year}",
+         "🇵🇱 Wszystkie godziny czasu polskiego.", "",
+         "━━━━━━━━━━━━━━━━"]
+    for t, sid, s, e in items:
+        L += ["", f"{s['emoji']} {t} (PL) – {s['caption_title']}",
+              f"{e['role']} {e['full']}"]
+        if e.get("translation"):
+            L.append("🇵🇱 Dostępne tłumaczenie na język polski!")
+        L += ["", s["desc"], "", "🔗 Dołącz do zajęć LIVE:", e["link"], "", "━━━━━━━━━━━━━━━━"]
+    L += ["", "🔥 Nie odkładaj swojego rozwoju na później!", "",
+          "Wiedza jest dostępna. Narzędzia są dostępne. Edukatorzy są dostępni.", "",
+          "Teraz wszystko zależy od Ciebie!"]
+    return "\n".join(L)
+
+
+# ---------------------------------------------------------------- telegram
+def tg_send(photo, caption):
+    import requests
+    tok = os.environ["TELEGRAM_BOT_TOKEN"]
+    chat = os.environ["TELEGRAM_CHAT_ID"]
+    thread = os.environ.get("TELEGRAM_THREAD_ID")
+    base = f"https://api.telegram.org/bot{tok}"
+    data = {"chat_id": chat}
+    if thread:
+        data["message_thread_id"] = thread
+    with open(photo, "rb") as fh:
+        if len(caption) <= 1024:
+            r = requests.post(f"{base}/sendPhoto", data={**data, "caption": caption}, files={"photo": fh}, timeout=60)
+            r.raise_for_status()
+            return
+        r = requests.post(f"{base}/sendPhoto", data=data, files={"photo": fh}, timeout=60)
+        r.raise_for_status()
+    r = requests.post(f"{base}/sendMessage", data={**data, "text": caption, "disable_web_page_preview": True}, timeout=60)
+    r.raise_for_status()
+
+
+RED = np.array([60, 40, 255], np.float32)
+
+
+def make_reminder_poster(date, item, kind, out_path):
+    """Minimalistyczne przypomnienie 1080x1080."""
+    W = H = 1080
+    t, sid, sess, edu = item
+    hot = RED if kind == "m5" else YEL
+    yy, xx = np.mgrid[0:H, 0:W]
+    img = np.zeros((H, W, 3), np.float32) + 6
+    glow = np.exp(-(((xx - W / 2) / 520.0) ** 2 + ((yy - 560) / 420.0) ** 2)) * 0.10
+    img = img * (1 - glow[..., None]) + hot * glow[..., None]
+    fb, fi = FB(), FI()
+    # logo
+    lg = cv2.imread(str(A / "logo_lkg.png"), cv2.IMREAD_UNCHANGED).astype(np.float32)
+    s = 46 / lg.shape[0]
+    lg = cv2.resize(lg, (round(lg.shape[1] * s), 46), interpolation=cv2.INTER_AREA)
+    a = lg[..., 3:] / 255
+    img[60:106, 70:70 + lg.shape[1]] = img[60:106, 70:70 + lg.shape[1]] * (1 - a) + lg[..., :3] * a
+    put_text(img, f"{t} (PL)", fb, 24, W - 70, 71, np.array([170, 170, 170], np.float32), "r")
+    # countdown
+    top_label = "SESJA STARTUJE" if kind == "h1" else "STARTUJEMY"
+    w = put_text(img, top_label, fb, 24, W // 2, 190, np.array([170, 170, 170], np.float32), "c")
+    if kind == "m5":
+        dot = np.zeros((H, W), np.float32)
+        cv2.circle(dot, (W // 2 - w // 2 - 24, 202), 9, 1.0, -1, cv2.LINE_AA)
+        img = img * (1 - dot[..., None]) + RED * dot[..., None]
+    big = "ZA 1 GODZINĘ" if kind == "h1" else "ZA 5 MINUT"
+    put_text(img, big, fb, 96, W // 2, 248, WHITE if kind == "h1" else RED, "c", max_w=940)
+    # portrait in circle
+    R, cx, cy = 150, W // 2, 560
+    disc = np.zeros((H, W), np.float32)
+    cv2.circle(disc, (cx, cy), R, 1.0, -1, cv2.LINE_AA)
+    dgrad = np.exp(-(((xx - cx) / 160.0) ** 2 + ((yy - cy - 60) / 160.0) ** 2))
+    disccol = np.array([10, 60, 110], np.float32)[None, None] * dgrad[..., None] + 14
+    img = img * (1 - disc[..., None]) + disccol * disc[..., None]
+    p = cv2.imread(str(A / edu["photo"]), cv2.IMREAD_UNCHANGED).astype(np.float32)
+    ph = int(R * 2.05)
+    sc = ph / p.shape[0]
+    p = cv2.resize(p, (round(p.shape[1] * sc), ph), interpolation=cv2.INTER_AREA)
+    px, py = cx - p.shape[1] // 2, cy + R - ph + 6
+    x0, x1 = max(0, px), min(W, px + p.shape[1])
+    sub = p[:, x0 - px:x1 - px]
+    pa = sub[..., 3] / 255 * disc[py:py + ph, x0:x1]
+    reg = img[py:py + ph, x0:x1]
+    reg[:] = reg * (1 - pa[..., None]) + sub[..., :3] * pa[..., None]
+    ring = np.zeros((H, W), np.float32)
+    cv2.circle(ring, (cx, cy), R + 6, 1.0, 3, cv2.LINE_AA)
+    img = img * (1 - ring[..., None]) + hot * ring[..., None]
+    # texts
+    name = f"{edu['first']} {edu['last']}"
+    put_text(img, name, fb, 40, W // 2, 760, WHITE, "c")
+    put_text(img, sess["caption_title"], fi, 30, W // 2, 826, hot, "c", max_w=900)
+    if edu.get("translation"):
+        put_text(img, "TŁUMACZENIE NA JĘZYK POLSKI", fb, 18, W // 2, 884, np.array([150, 150, 150], np.float32), "c")
+    line = np.zeros((H, W), np.float32)
+    cv2.line(line, (W // 2 - 60, 950), (W // 2 + 60, 950), 1.0, 2, cv2.LINE_AA)
+    img = img * (1 - line[..., None]) + hot * line[..., None]
+    put_text(img, "LINK DO SESJI W OPISIE", fb, 20, W // 2, 980, np.array([170, 170, 170], np.float32), "c")
+    cv2.imwrite(str(out_path), np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 93])
+    return out_path
+
+
+def make_reminder_caption(kind, item):
+    t, sid, s, e = item
+    head = "⏰ UWAGA! ZA GODZINĘ STARTUJE SESJA!" if kind == "h1" else "🔴 ZA 5 MINUT STARTUJEMY!"
+    L = [head, "", f"{s['emoji']} {t} (PL) – {s['caption_title']}", f"{e['role']} {e['full']}"]
+    if e.get("translation"):
+        L.append("🇵🇱 Dostępne tłumaczenie na język polski!")
+    if kind == "h1":
+        L += ["", s["desc"], "", "🔗 Dołącz do zajęć LIVE:", e["link"], "", "🔔 Bądź na czas – do zobaczenia!"]
+    else:
+        L += ["", "🔗 Wchodź teraz:", e["link"], "", "🔥 Nie przegap – zaczynamy!"]
+    return "\n".join(L)
+
+
+def events_for(date, cfg):
+    """Lista zdarzeń dnia: (kiedy, klucz, rodzaj, pozycje)."""
+    items = sessions_for(date, cfg)
+    if not items:
+        return []
+    ev = [(dt.datetime.combine(date, dt.time(6, 0), TZ), f"{date}_daily", "daily", items)]
+    for it in items:
+        h, m = map(int, it[0].split(":"))
+        start = dt.datetime.combine(date, dt.time(h, m), TZ)
+        ev.append((start - dt.timedelta(hours=1), f"{date}_{it[0].replace(':','')}_{it[1]}_h1", "h1", [it]))
+        ev.append((start - dt.timedelta(minutes=5), f"{date}_{it[0].replace(':','')}_{it[1]}_m5", "m5", [it]))
+    return sorted(ev, key=lambda e: e[0])
+
+
+LATE_OK = {"daily": dt.timedelta(minutes=90), "h1": dt.timedelta(minutes=25), "m5": dt.timedelta(minutes=5)}
+
+
+def build(ev, out):
+    when, key, kind, items = ev
+    date = when.date()
+    jpg = out / f"LKG_{key}.jpg"
+    if kind == "daily":
+        make_poster(date, items, jpg)
+        cap = make_caption(date, items)
+    else:
+        make_reminder_poster(date, items[0], kind, jpg)
+        cap = make_reminder_caption(kind, items[0])
+    (out / f"LKG_{key}.txt").write_text(cap, encoding="utf-8")
+    return jpg, cap
+
+
+def cron(cfg, out, send, ahead_min):
+    """Tryb dla GitHub Actions: wyślij zaległe/zbliżające się zdarzenia, raz każde."""
+    import time
+    state_f = ROOT / "state" / "sent.json"
+    state_f.parent.mkdir(exist_ok=True)
+    sent = json.loads(state_f.read_text()) if state_f.exists() else []
+    now = dt.datetime.now(TZ)
+    evs = events_for(now.date(), cfg)
+    todo = [e for e in evs if e[1] not in sent and now - LATE_OK[e[2]] <= e[0] <= now + dt.timedelta(minutes=ahead_min)]
+    for ev in todo:
+        jpg, cap = build(ev, out)
+        wait = (ev[0] - dt.datetime.now(TZ)).total_seconds()
+        if wait > 0:
+            print(f"Czekam {wait/60:.1f} min do {ev[0]:%H:%M} ({ev[1]})")
+            time.sleep(wait)
+        if send:
+            tg_send(jpg, cap)
+        print("WYSŁANO" if send else "(test) gotowe", ev[1])
+        sent.append(ev[1])
+        state_f.write_text(json.dumps(sent[-200:], indent=0))
+    if not todo:
+        print(f"{now:%Y-%m-%d %H:%M} PL – nic do wysłania.")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date")
+    ap.add_argument("--send", action="store_true")
+    ap.add_argument("--cron", action="store_true", help="tryb automatyczny (GitHub Actions)")
+    ap.add_argument("--ahead", type=int, default=12, help="ile minut do przodu obsłużyć w trybie --cron")
+    ap.add_argument("--all", action="store_true", help="wygeneruj wszystkie grafiki dnia (podgląd)")
+    ap.add_argument("--out", default="out")
+    a = ap.parse_args()
+    now = dt.datetime.now(TZ)
+    cfg = json.loads((ROOT / "schedule.json").read_text(encoding="utf-8"))
+    out = ROOT / a.out
+    out.mkdir(exist_ok=True)
+    if a.cron:
+        return cron(cfg, out, a.send, a.ahead)
+    date = dt.date.fromisoformat(a.date) if a.date else now.date()
+    if a.all:
+        for ev in events_for(date, cfg):
+            print(ev[0].strftime("%H:%M"), build(ev, out)[0])
+        return
+    items = sessions_for(date, cfg)
+    if not items:
+        print(f"{date}: brak zajęć – nic nie wysyłam.")
+        return
+    jpg = make_poster(date, items, out / f"LKG_plan_zajec_{date.isoformat()}.jpg")
+    cap = make_caption(date, items)
+    (out / f"LKG_plan_zajec_{date.isoformat()}.txt").write_text(cap, encoding="utf-8")
+    print(jpg)
+    print(cap)
+    if a.send:
+        tg_send(jpg, cap)
+        print("Wysłano na Telegram.")
+
+
+if __name__ == "__main__":
+    main()
