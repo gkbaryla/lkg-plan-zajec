@@ -402,6 +402,26 @@ def build(ev, out):
     return jpg, cap
 
 
+def changes_only(cfg, out, send):
+    state_f = ROOT / "state" / "sent.json"
+    sent = json.loads(state_f.read_text()) if state_f.exists() else []
+    today = dt.datetime.now(TZ).date()
+    for ch in cfg.get("changes", []):
+        key = f"change_{ch['id']}"
+        if key in sent or dt.date.fromisoformat(ch.get("new_date", ch["date"])) < today:
+            continue
+        jpg, cap = build((dt.datetime.now(TZ), key, "change", [ch]), out)
+        if send:
+            if not os.environ.get("TELEGRAM_BOT_TOKEN"):
+                print("Brak tokena."); return
+            tg_send(jpg, cap)
+        sent.append(key); state_f.write_text(json.dumps(sent[-200:], indent=0))
+        print("WYSŁANO" if send else "(test)", key)
+        if os.environ.get("GITHUB_ACTIONS"):
+            import subprocess
+            subprocess.run(f'git add state/sent.json && git commit -qm "sent {key}" && git pull -q --rebase && git push -q', shell=True)
+
+
 def cron(cfg, out, send, ahead_min):
     """Tryb dla GitHub Actions: wyślij zaległe/zbliżające się zdarzenia, raz każde."""
     import time
@@ -417,11 +437,20 @@ def cron(cfg, out, send, ahead_min):
     todo = [e for e in evs if e[1] not in sent and now - LATE_OK.get(e[2], dt.timedelta(minutes=30)) <= e[0] <= now + dt.timedelta(minutes=ahead_min)]
     print("Do wysłania:", [f"{e[0]:%H:%M} {e[1]}" for e in todo])
     for ev in todo:
-        jpg, cap = build(ev, out)
         wait = (ev[0] - dt.datetime.now(TZ)).total_seconds()
         if wait > 0:
             print(f"Czekam {wait/60:.1f} min do {ev[0]:%H:%M} ({ev[1]})")
             time.sleep(wait)
+        if os.environ.get("GITHUB_ACTIONS") and ev[2] != "change":
+            import subprocess
+            subprocess.run("git pull -q --rebase", shell=True)
+            cfg = json.loads((ROOT / "schedule.json").read_text(encoding="utf-8"))
+            sent = json.loads(state_f.read_text()) if state_f.exists() else []
+            fresh = {e[1]: e for e in events_for(ev[0].date(), cfg)}
+            if ev[1] not in fresh or ev[1] in sent:
+                print("Pominięte (zmiana w grafiku):", ev[1]); continue
+            ev = fresh[ev[1]]
+        jpg, cap = build(ev, out)
         if send and not os.environ.get("TELEGRAM_BOT_TOKEN"):
             print("Brak tokena – nic nie wysyłam."); return
         if send:
@@ -442,6 +471,7 @@ def main():
     ap.add_argument("--send", action="store_true")
     ap.add_argument("--cron", action="store_true", help="tryb automatyczny (GitHub Actions)")
     ap.add_argument("--ahead", type=int, default=12, help="ile minut do przodu obsłużyć w trybie --cron")
+    ap.add_argument("--changes", action="store_true", help="wyślij tylko komunikaty o przeniesieniach/odwołaniach")
     ap.add_argument("--all", action="store_true", help="wygeneruj wszystkie grafiki dnia (podgląd)")
     ap.add_argument("--out", default="out")
     a = ap.parse_args()
@@ -449,6 +479,8 @@ def main():
     cfg = json.loads((ROOT / "schedule.json").read_text(encoding="utf-8"))
     out = ROOT / a.out
     out.mkdir(exist_ok=True)
+    if a.changes:
+        return changes_only(cfg, out, a.send)
     if a.cron:
         return cron(cfg, out, a.send, a.ahead)
     date = dt.date.fromisoformat(a.date) if a.date else now.date()

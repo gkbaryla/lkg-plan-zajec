@@ -10,12 +10,16 @@ on:
     - cron: "47 13 * * *"
   workflow_dispatch:
     inputs:
+      mode:
+        description: "auto = grafik i przypomnienia; changes = tylko komunikat o przeniesieniu/odwołaniu (od razu)"
+        required: false
+        default: "auto"
       date:
         description: "Wyślij rozkładówkę na datę RRRR-MM-DD teraz (puste = tryb automatyczny: czeka i wysyła wg grafiku)"
         required: false
 
 concurrency:
-  group: lkg-plan
+  group: lkg-plan-${{ github.event.inputs.mode == 'changes' && 'changes' || 'main' }}
   cancel-in-progress: false
 
 permissions:
@@ -40,7 +44,9 @@ jobs:
         run: |
           git config user.name "lkg-bot"
           git config user.email "lkg-bot@users.noreply.github.com"
-          if [ -n "${{ github.event.inputs.date }}" ]; then
+          if [ "${{ github.event.inputs.mode }}" = "changes" ]; then
+            python lkg_plan.py --changes --send
+          elif [ -n "${{ github.event.inputs.date }}" ]; then
             python lkg_plan.py --date "${{ github.event.inputs.date }}" --send
           else
             python lkg_plan.py --cron --send --ahead 340
