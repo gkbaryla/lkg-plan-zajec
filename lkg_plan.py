@@ -153,6 +153,12 @@ def sessions_for(date, cfg):
         items = cfg["overrides"][key]
     else:
         items = cfg["weekly"][DAYS[date.weekday()]]
+    items = [list(x) for x in items]
+    for ch in cfg.get("changes", []):
+        if ch["date"] == key:
+            items = [x for x in items if not (x[0] == ch["time"] and x[1] == ch["session"])]
+        if ch.get("action") == "move" and ch.get("new_date") == key:
+            items.append([ch["new_time"], ch["session"]])
     out = []
     for t, sid in sorted(items, key=lambda x: x[0]):
         s = cfg["sessions"][sid]
@@ -315,6 +321,66 @@ def events_for(date, cfg):
     return sorted(ev, key=lambda e: e[0])
 
 
+def change_poster(ch, cfg, out_path):
+    s = cfg["sessions"][ch["session"]]; e = cfg["educators"][s["who"]]
+    W = H = 1080
+    moved = ch["action"] == "move"
+    hot = YEL if moved else RED
+    GREY = np.array([150, 150, 150], np.float32)
+    yy, xx = np.mgrid[0:H, 0:W]
+    img = np.zeros((H, W, 3), np.float32) + 6
+    g = np.exp(-(((xx - W / 2) / 520.0) ** 2 + ((yy - 520) / 420.0) ** 2)) * 0.10
+    img = img * (1 - g[..., None]) + hot * g[..., None]
+    fb, fi = FB(), FI()
+    lg = cv2.imread(str(A / "logo_lkg.png"), cv2.IMREAD_UNCHANGED).astype(np.float32)
+    sc = 46 / lg.shape[0]; lg = cv2.resize(lg, (round(lg.shape[1] * sc), 46), interpolation=cv2.INTER_AREA)
+    a = lg[..., 3:] / 255; img[60:106, 70:70 + lg.shape[1]] = img[60:106, 70:70 + lg.shape[1]] * (1 - a) + lg[..., :3] * a
+    put_text(img, "ZMIANA W GRAFIKU", fb, 24, W - 70, 71, GREY, "r")
+    put_text(img, "SESJA", fb, 30, W // 2, 160, GREY, "c")
+    put_text(img, "PRZENIESIONA" if moved else "ODWOŁANA", fb, 92, W // 2, 208, hot, "c", max_w=940)
+    R, cx, cy = 120, W // 2, 470
+    disc = np.zeros((H, W), np.float32); cv2.circle(disc, (cx, cy), R, 1.0, -1, cv2.LINE_AA)
+    dg = np.exp(-(((xx - cx) / 130.0) ** 2 + ((yy - cy - 50) / 130.0) ** 2))
+    img = img * (1 - disc[..., None]) + (np.array([10, 60, 110], np.float32) * dg[..., None] + 14) * disc[..., None]
+    p = cv2.imread(str(A / e["photo"]), cv2.IMREAD_UNCHANGED).astype(np.float32)
+    ph = int(R * 2.05); k = ph / p.shape[0]; p = cv2.resize(p, (round(p.shape[1] * k), ph), interpolation=cv2.INTER_AREA)
+    px, py = cx - p.shape[1] // 2, cy + R - ph + 6; x0, x1 = max(0, px), min(W, px + p.shape[1]); sub = p[:, x0 - px:x1 - px]
+    pa = sub[..., 3] / 255 * disc[py:py + ph, x0:x1]; reg = img[py:py + ph, x0:x1]; reg[:] = reg * (1 - pa[..., None]) + sub[..., :3] * pa[..., None]
+    ring = np.zeros((H, W), np.float32); cv2.circle(ring, (cx, cy), R + 6, 1.0, 3, cv2.LINE_AA)
+    img = img * (1 - ring[..., None]) + hot * ring[..., None]
+    put_text(img, f"{e['first']} {e['last']}", fb, 36, W // 2, 632, WHITE, "c")
+    put_text(img, s["caption_title"], fi, 28, W // 2, 690, WHITE, "c", max_w=900)
+    d0 = dt.date.fromisoformat(ch["date"])
+    old = f"{DNI[d0.weekday()]} {d0.day}.{d0.month:02d} • {ch['time']}"
+    put_text(img, "BYŁO:", fb, 20, W // 2, 776, GREY, "c")
+    w = put_text(img, old, fb, 34, W // 2, 812, GREY, "c")
+    ln = np.zeros((H, W), np.float32); cv2.line(ln, (W // 2 - w // 2 - 8, 830), (W // 2 + w // 2 + 8, 830), 1.0, 4, cv2.LINE_AA)
+    img = img * (1 - ln[..., None]) + RED * ln[..., None]
+    if moved:
+        d1 = dt.date.fromisoformat(ch["new_date"])
+        put_text(img, "NOWY TERMIN:", fb, 20, W // 2, 892, GREY, "c")
+        put_text(img, f"{DNI[d1.weekday()]} {d1.day}.{d1.month:02d} • {ch['new_time']} (PL)", fb, 46, W // 2, 928, YEL, "c", max_w=940)
+    else:
+        put_text(img, "PRZEPRASZAMY ZA ZMIANĘ", fb, 26, W // 2, 910, WHITE, "c")
+    cv2.imwrite(str(out_path), np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 93])
+    return out_path
+
+
+def change_caption(ch, cfg):
+    s = cfg["sessions"][ch["session"]]; e = cfg["educators"][s["who"]]
+    d0 = dt.date.fromisoformat(ch["date"])
+    old = f"{DNI[d0.weekday()].capitalize()}, {d0.day} {MIES[d0.month-1].lower()} • {ch['time']}"
+    if ch["action"] == "move":
+        d1 = dt.date.fromisoformat(ch["new_date"])
+        new = f"{DNI[d1.weekday()].capitalize()}, {d1.day} {MIES[d1.month-1].lower()} • {ch['new_time']} (PL)"
+        L = ["📢 ZMIANA TERMINU SESJI", "", f"{s['emoji']} {s['caption_title']}", f"{e['role']} {e['full']}", "",
+             f"❌ Było: {old}", f"✅ Nowy termin: {new}", "", f"🔗 {e['link']}", "", "Do zobaczenia w nowym terminie! 🔥"]
+    else:
+        L = ["📢 SESJA ODWOŁANA", "", f"{s['emoji']} {s['caption_title']}", f"{e['role']} {e['full']}", "",
+             f"❌ {old}", "", "Przepraszamy za zmianę – kolejne sesje zgodnie z grafikiem."]
+    return "\n".join(L)
+
+
 LATE_OK = {"daily": dt.timedelta(minutes=120), "h1": dt.timedelta(minutes=10), "m5": dt.timedelta(minutes=4)}
 
 
@@ -322,7 +388,11 @@ def build(ev, out):
     when, key, kind, items = ev
     date = when.date()
     jpg = out / f"LKG_{key}.jpg"
-    if kind == "daily":
+    if kind == "change":
+        cfg = json.loads((ROOT / "schedule.json").read_text(encoding="utf-8"))
+        change_poster(items[0], cfg, jpg)
+        cap = change_caption(items[0], cfg)
+    elif kind == "daily":
         make_poster(date, items, jpg)
         cap = make_caption(date, items)
     else:
@@ -340,7 +410,11 @@ def cron(cfg, out, send, ahead_min):
     sent = json.loads(state_f.read_text()) if state_f.exists() else []
     now = dt.datetime.now(TZ)
     evs = events_for(now.date(), cfg)
-    todo = [e for e in evs if e[1] not in sent and now - LATE_OK[e[2]] <= e[0] <= now + dt.timedelta(minutes=ahead_min)]
+    for ch in cfg.get("changes", []):
+        last = dt.date.fromisoformat(ch.get("new_date", ch["date"]))
+        if f"change_{ch['id']}" not in sent and last >= now.date():
+            evs.insert(0, (now, f"change_{ch['id']}", "change", [ch]))
+    todo = [e for e in evs if e[1] not in sent and now - LATE_OK.get(e[2], dt.timedelta(minutes=30)) <= e[0] <= now + dt.timedelta(minutes=ahead_min)]
     print("Do wysłania:", [f"{e[0]:%H:%M} {e[1]}" for e in todo])
     for ev in todo:
         jpg, cap = build(ev, out)

@@ -1,36 +1,183 @@
 {
-  "_info": "Godziny w czasie polskim (Europe/Warsaw). Dni: mon tue wed thu fri sat sun. 'overrides' nadpisuje konkretną datę (lista sesji albo [] = brak zajęć).",
+  "_info": "Godziny w czasie polskim (Europe/Warsaw). Dni: mon tue wed thu fri sat sun. 'overrides' nadpisuje konkretną datę (lista sesji albo [] = brak zajęć). 'changes': przeniesienia/odwołania – automat sam zmienia grafik i wysyła komunikat.",
   "zoom_info": null,
   "educators": {
-    "grzegorz": {"first": "GRZEGORZ", "last": "BARYŁA", "subtitle": "", "photo": "p_grzegorz.png", "full": "Grzegorz Baryła", "role": "🎤", "link": "https://panel.lkgacademy.com/#sesje"},
-    "wieslaw":  {"first": "WIESŁAW", "last": "BARYŁA", "subtitle": "EDUKATOR FOREX", "photo": "p_wieslaw.png", "full": "Wiesław Baryła – Edukator Forex", "role": "🎓", "link": "https://panel.lkgacademy.com/#sesje"},
-    "eric":     {"first": "ERIC", "last": "LUCAS", "subtitle": "EDUKATOR FOREX", "photo": "p_eric.png", "full": "Eric Lucas – Edukator Forex", "role": "🎓", "link": "https://app.wifimoney-club.com/live-sessions/educator/eric-lucas", "translation": true},
-    "ilija":    {"first": "ILIJA", "last": "ZUBIKS", "subtitle": "", "photo": "p_ilija.png", "full": "Ilija Zubiks", "role": "🎤", "link": "https://app.wifimoney-club.com/live-sessions/educator/ilija-zubiks", "translation": true}
+    "grzegorz": {
+      "first": "GRZEGORZ",
+      "last": "BARYŁA",
+      "subtitle": "",
+      "photo": "p_grzegorz.png",
+      "full": "Grzegorz Baryła",
+      "role": "🎤",
+      "link": "https://panel.lkgacademy.com/#sesje"
+    },
+    "wieslaw": {
+      "first": "WIESŁAW",
+      "last": "BARYŁA",
+      "subtitle": "EDUKATOR FOREX",
+      "photo": "p_wieslaw.png",
+      "full": "Wiesław Baryła – Edukator Forex",
+      "role": "🎓",
+      "link": "https://panel.lkgacademy.com/#sesje"
+    },
+    "eric": {
+      "first": "ERIC",
+      "last": "LUCAS",
+      "subtitle": "EDUKATOR FOREX",
+      "photo": "p_eric.png",
+      "full": "Eric Lucas – Edukator Forex",
+      "role": "🎓",
+      "link": "https://app.wifimoney-club.com/live-sessions/educator/eric-lucas",
+      "translation": true
+    },
+    "ilija": {
+      "first": "ILIJA",
+      "last": "ZUBIKS",
+      "subtitle": "",
+      "photo": "p_ilija.png",
+      "full": "Ilija Zubiks",
+      "role": "🎤",
+      "link": "https://app.wifimoney-club.com/live-sessions/educator/ilija-zubiks",
+      "translation": true
+    }
   },
   "sessions": {
-    "ilija_mindset":   {"who": "ilija", "title": ["WIFI MONEY", "MINDSET +", "TRADING BASIC"], "caption_title": "WIFI MONEY MINDSET + TRADING BASIC", "icon": "brain", "emoji": "🧠",
-                        "desc": "Mindset, nawyki i podstawy tradingu – sesja, która ustawia głowę na cały tydzień."},
-    "team_call":       {"who": "grzegorz", "title": ["TEAM", "CALL"], "caption_title": "TEAM CALL", "icon": "people", "emoji": "🤝",
-                        "desc": "Cotygodniowe spotkanie zespołu LKG – podsumowanie, plan i kierunek na kolejny tydzień."},
-    "podstawy_forex":  {"who": "wieslaw", "title": ["PODSTAWY", "FOREX"], "caption_title": "PODSTAWY FOREX", "icon": "cap", "emoji": "📚",
-                        "desc": "Fundamenty tradingu krok po kroku – idealne na start i do uporządkowania wiedzy."},
-    "morning":         {"who": "grzegorz", "title": ["MORNING", "MOTIVATION"], "caption_title": "MORNING MOTIVATION", "icon": "sun", "emoji": "☀️",
-                        "desc": "Poranny zastrzyk energii i konkretu na start tygodnia."},
-    "analiza":         {"who": "wieslaw", "title": ["ANALIZA", "TYGODNIA"], "caption_title": "ANALIZA TYGODNIA", "icon": "chart", "emoji": "📊",
-                        "desc": "Przegląd rynku i kluczowych poziomów na nadchodzący tydzień."},
-    "gold":            {"who": "eric", "title": ["STRATEGIA", "HANDLU", "ZŁOTEM", "(XAU/USD)"], "caption_title": "STRATEGIA HANDLU ZŁOTEM (XAU/USD)", "icon": "gold", "emoji": "🥇",
-                        "desc": "Poznaj strategię handlu złotem, analizę rynku oraz praktyczne podejście do tradingu."},
-    "backtesting":     {"who": "wieslaw", "title": ["BACKTESTING", "STRATEGII"], "caption_title": "BACKTESTING STRATEGII", "icon": "chart", "emoji": "📊",
-                        "desc": "Praktyczna sesja testowania strategii na danych historycznych. Analiza wykresów, weryfikacja wejść i doskonalenie skuteczności."}
+    "ilija_mindset": {
+      "who": "ilija",
+      "title": [
+        "WIFI MONEY",
+        "MINDSET +",
+        "TRADING BASIC"
+      ],
+      "caption_title": "WIFI MONEY MINDSET + TRADING BASIC",
+      "icon": "brain",
+      "emoji": "🧠",
+      "desc": "Mindset, nawyki i podstawy tradingu – sesja, która ustawia głowę na cały tydzień."
+    },
+    "team_call": {
+      "who": "grzegorz",
+      "title": [
+        "TEAM",
+        "CALL"
+      ],
+      "caption_title": "TEAM CALL",
+      "icon": "people",
+      "emoji": "🤝",
+      "desc": "Cotygodniowe spotkanie zespołu LKG – podsumowanie, plan i kierunek na kolejny tydzień."
+    },
+    "podstawy_forex": {
+      "who": "wieslaw",
+      "title": [
+        "PODSTAWY",
+        "FOREX"
+      ],
+      "caption_title": "PODSTAWY FOREX",
+      "icon": "cap",
+      "emoji": "📚",
+      "desc": "Fundamenty tradingu krok po kroku – idealne na start i do uporządkowania wiedzy."
+    },
+    "morning": {
+      "who": "grzegorz",
+      "title": [
+        "MORNING",
+        "MOTIVATION"
+      ],
+      "caption_title": "MORNING MOTIVATION",
+      "icon": "sun",
+      "emoji": "☀️",
+      "desc": "Poranny zastrzyk energii i konkretu na start tygodnia."
+    },
+    "analiza": {
+      "who": "wieslaw",
+      "title": [
+        "ANALIZA",
+        "TYGODNIA"
+      ],
+      "caption_title": "ANALIZA TYGODNIA",
+      "icon": "chart",
+      "emoji": "📊",
+      "desc": "Przegląd rynku i kluczowych poziomów na nadchodzący tydzień."
+    },
+    "gold": {
+      "who": "eric",
+      "title": [
+        "STRATEGIA",
+        "HANDLU",
+        "ZŁOTEM",
+        "(XAU/USD)"
+      ],
+      "caption_title": "STRATEGIA HANDLU ZŁOTEM (XAU/USD)",
+      "icon": "gold",
+      "emoji": "🥇",
+      "desc": "Poznaj strategię handlu złotem, analizę rynku oraz praktyczne podejście do tradingu."
+    },
+    "backtesting": {
+      "who": "wieslaw",
+      "title": [
+        "BACKTESTING",
+        "STRATEGII"
+      ],
+      "caption_title": "BACKTESTING STRATEGII",
+      "icon": "chart",
+      "emoji": "📊",
+      "desc": "Praktyczna sesja testowania strategii na danych historycznych. Analiza wykresów, weryfikacja wejść i doskonalenie skuteczności."
+    }
   },
   "weekly": {
-    "mon": [["08:00", "morning"], ["21:00", "analiza"]],
-    "tue": [["18:00", "gold"]],
+    "mon": [
+      [
+        "08:00",
+        "morning"
+      ],
+      [
+        "21:00",
+        "analiza"
+      ]
+    ],
+    "tue": [
+      [
+        "18:00",
+        "gold"
+      ]
+    ],
     "wed": [],
-    "thu": [["18:00", "gold"], ["21:00", "backtesting"]],
+    "thu": [
+      [
+        "18:00",
+        "gold"
+      ],
+      [
+        "21:00",
+        "backtesting"
+      ]
+    ],
     "fri": [],
     "sat": [],
-    "sun": [["18:00", "ilija_mindset"], ["20:00", "team_call"], ["21:00", "podstawy_forex"]]
+    "sun": [
+      [
+        "18:00",
+        "ilija_mindset"
+      ],
+      [
+        "20:00",
+        "team_call"
+      ],
+      [
+        "21:00",
+        "podstawy_forex"
+      ]
+    ]
   },
-  "overrides": {}
+  "overrides": {},
+  "changes": [
+    {
+      "id": "2026-12-03-backtesting",
+      "date": "2026-12-03",
+      "time": "21:00",
+      "session": "backtesting",
+      "action": "move",
+      "new_date": "2026-12-04",
+      "new_time": "21:00"
+    }
+  ]
 }
