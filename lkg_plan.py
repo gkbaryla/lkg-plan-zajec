@@ -190,19 +190,14 @@ def make_poster(date, items, out_path, label=None):
 def make_caption(date, items):
     dzien = DNI[date.weekday()].capitalize()
     mies = MIES[date.month - 1].lower()
-    L = ["🚀 LKG – PLAN ZAJĘĆ NA DZIŚ!", "",
-         f"📅 {dzien}, {date.day} {mies} {date.year}",
-         "🇵🇱 Wszystkie godziny czasu polskiego.", "",
-         "━━━━━━━━━━━━━━━━"]
+    L = ["🚀 LKG – PLAN ZAJĘĆ NA DZIŚ!", f"📅 {dzien}, {date.day} {mies} {date.year}",
+         "🇵🇱 Godziny czasu polskiego", "━━━━━━━━━━━━━━━━"]
     for t, sid, s, e in items:
-        L += ["", f"{s['emoji']} {t} (PL) – {s['caption_title']}",
-              f"{e['role']} {e['full']}"]
+        L += ["", f"{s['emoji']} {t} – {s['caption_title']}", f"{e['role']} {e['full']}"]
         if e.get("translation"):
-            L.append("🇵🇱 Dostępne tłumaczenie na język polski!")
-        L += ["", s["desc"], "", "🔗 Dołącz do zajęć LIVE:", e["link"], "", "━━━━━━━━━━━━━━━━"]
-    L += ["", "🔥 Nie odkładaj swojego rozwoju na później!", "",
-          "Wiedza jest dostępna. Narzędzia są dostępne. Edukatorzy są dostępni.", "",
-          "Teraz wszystko zależy od Ciebie!"]
+            L.append("🇵🇱 Tłumaczenie na polski")
+        L.append(f"🔗 {e['link']}")
+    L += ["━━━━━━━━━━━━━━━━", "🔥 Wiedza jest dostępna. Teraz wszystko zależy od Ciebie!"]
     return "\n".join(L)
 
 
