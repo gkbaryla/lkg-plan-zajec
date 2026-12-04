@@ -166,8 +166,45 @@ def sessions_for(date, cfg):
     return out
 
 
+# ---------------------------------------------------------------- motyw sezonowy
+def season_theme(date):
+    """Motyw z schedule.json -> "theme": [{"from":"MM-DD","to":"MM-DD","bg":..,"bg3":..,"overlay":..}]"""
+    try:
+        cfg = json.loads((ROOT / "schedule.json").read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    md = date.strftime("%m-%d")
+    for t in cfg.get("theme", []):
+        a, b = t["from"], t["to"]
+        if (a <= md <= b) if a <= b else (md >= a or md <= b):
+            return t
+    return None
+
+
+def theme_bg(date, n):
+    t = season_theme(date)
+    if t:
+        f = t.get("bg3") if n >= 3 and t.get("bg3") else t.get("bg")
+        if f and (A / f).exists():
+            return f
+    return "bg.png"
+
+
+def theme_overlay(img, date):
+    """Nakłada przezroczystą nakładkę sezonową (np. lampki + śnieg) na grafikę 1080x1080."""
+    t = season_theme(date)
+    if not t or not t.get("overlay") or not (A / t["overlay"]).exists():
+        return img
+    o = cv2.imread(str(A / t["overlay"]), cv2.IMREAD_UNCHANGED).astype(np.float32)
+    H, W = img.shape[:2]
+    if o.shape[:2] != (H, W):
+        o = cv2.resize(o, (W, H), interpolation=cv2.INTER_AREA)
+    a = o[..., 3:] / 255
+    return img * (1 - a) + o[..., :3] * a
+
+
 def make_poster(date, items, out_path, label=None):
-    bg = cv2.imread(str(A / "bg.png")).astype(np.float32)
+    bg = cv2.imread(str(A / theme_bg(date, len(items)))).astype(np.float32)
     H, W = bg.shape[:2]
     # date in banner
     label = label or f"{DNI[date.weekday()]}, {date.day} {MIES[date.month - 1]} {date.year}"
@@ -290,6 +327,7 @@ def make_reminder_poster(date, item, kind, out_path):
     cv2.line(line, (W // 2 - 60, 950), (W // 2 + 60, 950), 1.0, 2, cv2.LINE_AA)
     img = img * (1 - line[..., None]) + hot * line[..., None]
     put_text(img, "LINK DO SESJI W OPISIE", fb, 20, W // 2, 980, np.array([170, 170, 170], np.float32), "c")
+    img = theme_overlay(img, date)
     cv2.imwrite(str(out_path), np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 93])
     return out_path
 
@@ -362,6 +400,7 @@ def change_poster(ch, cfg, out_path):
         put_text(img, f"{DNI[d1.weekday()]} {d1.day}.{d1.month:02d} • {ch['new_time']} (PL)", fb, 46, W // 2, 928, YEL, "c", max_w=940)
     else:
         put_text(img, "PRZEPRASZAMY ZA ZMIANĘ", fb, 26, W // 2, 910, WHITE, "c")
+    img = theme_overlay(img, dt.datetime.now(ZoneInfo("Europe/Warsaw")).date())
     cv2.imwrite(str(out_path), np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 93])
     return out_path
 

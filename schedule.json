@@ -179,5 +179,15 @@
       "new_date": "2026-12-04",
       "new_time": "21:00"
     }
+  ],
+  "theme": [
+    {
+      "from": "12-01",
+      "to": "12-31",
+      "bg": "bg_xmas.png",
+      "bg3": "bg_xmas3.png",
+      "overlay": "xmas_overlay_1080.png",
+      "_info": "Świąteczny wygląd plakatów do końca roku. Usuń wpis albo zmień daty, żeby wyłączyć."
+    }
   ]
 }
