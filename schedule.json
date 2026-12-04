@@ -178,6 +178,15 @@
       "action": "move",
       "new_date": "2026-12-04",
       "new_time": "21:00"
+    },
+    {
+      "id": "2026-12-04-backtesting-2125",
+      "date": "2026-12-04",
+      "time": "21:00",
+      "session": "backtesting",
+      "action": "move",
+      "new_date": "2026-12-04",
+      "new_time": "21:25"
     }
   ],
   "theme": [
