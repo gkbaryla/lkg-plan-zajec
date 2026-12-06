@@ -168,7 +168,18 @@
       ]
     ]
   },
-  "overrides": {},
+  "overrides": {
+    "2026-12-06": [
+      [
+        "18:00",
+        "ilija_mindset"
+      ],
+      [
+        "21:00",
+        "podstawy_forex"
+      ]
+    ]
+  },
   "changes": [
     {
       "id": "2026-12-03-backtesting",
