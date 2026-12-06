@@ -230,6 +230,14 @@ def make_poster(date, items, out_path, label=None):
 
 
 # ---------------------------------------------------------------- caption
+NOLINK = "Link podamy wkrótce, przed spotkaniem"
+
+
+def sess_link(s, e):
+    """Link sesji: własny link sesji ma pierwszeństwo; pusty ("") = jeszcze nieznany."""
+    return s["link"] if "link" in s else e["link"]
+
+
 def make_caption(date, items):
     dzien = DNI[date.weekday()].capitalize()
     mies = MIES[date.month - 1].lower()
@@ -239,7 +247,7 @@ def make_caption(date, items):
         L += ["", f"{s['emoji']} {t} – {s['caption_title']}", f"{e['role']} {e['full']}"]
         if e.get("translation"):
             L.append("🇵🇱 Tłumaczenie na polski")
-        L.append(f"🔗 {e['link']}")
+        L.append(f"🔗 {sess_link(s, e) or NOLINK}")
     L += ["━━━━━━━━━━━━━━━━", "🔥 Wiedza jest dostępna. Teraz wszystko zależy od Ciebie!"]
     return "\n".join(L)
 
@@ -339,9 +347,9 @@ def make_reminder_caption(kind, item):
     if e.get("translation"):
         L.append("🇵🇱 Dostępne tłumaczenie na język polski!")
     if kind == "h1":
-        L += ["", s["desc"], "", "🔗 Dołącz do zajęć LIVE:", e["link"], "", "🔔 Bądź na czas – do zobaczenia!"]
+        L += ["", s["desc"], "", "🔗 Dołącz do zajęć LIVE:", sess_link(s, e) or NOLINK, "", "🔔 Bądź na czas – do zobaczenia!"]
     else:
-        L += ["", "🔗 Wchodź teraz:", e["link"], "", "🔥 Nie przegap – zaczynamy!"]
+        L += ["", "🔗 Wchodź teraz:", sess_link(s, e) or NOLINK, "", "🔥 Nie przegap – zaczynamy!"]
     return "\n".join(L)
 
 

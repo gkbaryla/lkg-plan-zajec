@@ -142,7 +142,8 @@
       "caption_title": "PREZENTACJA WIFI MONEY CLUB",
       "icon": "people",
       "emoji": "🎤",
-      "desc": "Oficjalna prezentacja WiFi Money Club (m.in. po polsku). Zaproś osoby, którym chcesz pokazać projekt. Link podamy przed spotkaniem."
+      "desc": "Oficjalna prezentacja WiFi Money Club (m.in. po polsku). Zaproś osoby, którym chcesz pokazać projekt.",
+      "link": ""
     },
     "wmc_december1": {
       "who": "wmc",
@@ -154,7 +155,8 @@
       "caption_title": "🎄 DECEMBER SERIES – DZIEŃ 1: THE WIFI MONEY BLUEPRINT",
       "icon": "brain",
       "emoji": "🚪",
-      "desc": "Jak wycisnąć maksimum z WiFi Money Club: narzędzia, akademia, sesje na żywo. Na koniec giveaway 🎁 Link podamy przed spotkaniem."
+      "desc": "Jak wycisnąć maksimum z WiFi Money Club: narzędzia, akademia, sesje na żywo. Na koniec giveaway 🎁",
+      "link": ""
     }
   },
   "weekly": {
