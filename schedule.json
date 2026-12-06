@@ -39,6 +39,16 @@
       "role": "🎤",
       "link": "https://app.wifimoney-club.com/live-sessions/educator/ilija-zubiks",
       "translation": true
+    },
+    "wmc": {
+      "first": "WIFI MONEY",
+      "last": "CLUB",
+      "subtitle": "",
+      "photo": "p_wmc.png",
+      "full": "WiFi Money Club",
+      "role": "🎤",
+      "link": "https://app.wifimoney-club.com/live-sessions",
+      "translation": true
     }
   },
   "sessions": {
@@ -121,6 +131,30 @@
       "icon": "chart",
       "emoji": "📊",
       "desc": "Praktyczna sesja testowania strategii na danych historycznych. Analiza wykresów, weryfikacja wejść i doskonalenie skuteczności."
+    },
+    "wmc_prezentacja": {
+      "who": "wmc",
+      "title": [
+        "PREZENTACJA",
+        "WIFI MONEY",
+        "CLUB"
+      ],
+      "caption_title": "PREZENTACJA WIFI MONEY CLUB",
+      "icon": "people",
+      "emoji": "🎤",
+      "desc": "Oficjalna prezentacja WiFi Money Club (m.in. po polsku). Zaproś osoby, którym chcesz pokazać projekt. Link podamy przed spotkaniem."
+    },
+    "wmc_december1": {
+      "who": "wmc",
+      "title": [
+        "DECEMBER",
+        "SERIES",
+        "DAY 1"
+      ],
+      "caption_title": "🎄 DECEMBER SERIES – DZIEŃ 1: THE WIFI MONEY BLUEPRINT",
+      "icon": "brain",
+      "emoji": "🚪",
+      "desc": "Jak wycisnąć maksimum z WiFi Money Club: narzędzia, akademia, sesje na żywo. Na koniec giveaway 🎁 Link podamy przed spotkaniem."
     }
   },
   "weekly": {
@@ -173,6 +207,14 @@
       [
         "18:00",
         "ilija_mindset"
+      ],
+      [
+        "19:00",
+        "wmc_prezentacja"
+      ],
+      [
+        "20:00",
+        "wmc_december1"
       ],
       [
         "21:00",
