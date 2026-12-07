@@ -298,6 +298,13 @@
       "action": "move",
       "new_date": "2026-12-07",
       "new_time": "19:00"
+    },
+    {
+      "id": "2026-12-07-analiza-1796668210622",
+      "date": "2026-12-07",
+      "time": "21:00",
+      "session": "analiza",
+      "action": "cancel"
     }
   ],
   "theme": [
