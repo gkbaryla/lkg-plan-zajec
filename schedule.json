@@ -49,6 +49,16 @@
       "role": "🎤",
       "link": "https://app.wifimoney-club.com/live-sessions",
       "translation": true
+    },
+    "ashraf": {
+      "first": "ASHRAF",
+      "last": "KHAN",
+      "subtitle": "EDUKATOR FOREX",
+      "photo": "p_ashraf.png",
+      "full": "Ashraf Khan – Edukator Forex",
+      "role": "🎓",
+      "link": "https://app.wifimoney-club.com/live-sessions/educator/ashraf-khan",
+      "translation": true
     }
   },
   "sessions": {
@@ -157,6 +167,18 @@
       "emoji": "🚪",
       "desc": "Jak wycisnąć maksimum z WiFi Money Club: narzędzia, akademia, sesje na żywo. Na koniec giveaway 🎁",
       "link": ""
+    },
+    "ashraf_live": {
+      "who": "ashraf",
+      "title": [
+        "GOLD",
+        "LIVE",
+        "ANALYSIS"
+      ],
+      "caption_title": "GOLD LIVE ANALYSIS – ANALIZA ZŁOTA NA ŻYWO",
+      "icon": "gold",
+      "emoji": "📈",
+      "desc": "Analiza złota (XAU/USD) na żywo – kluczowe poziomy, scenariusze i plan na najbliższe godziny."
     }
   },
   "weekly": {
@@ -168,6 +190,10 @@
       [
         "21:00",
         "analiza"
+      ],
+      [
+        "21:00",
+        "ashraf_live"
       ]
     ],
     "tue": [
@@ -176,7 +202,12 @@
         "gold"
       ]
     ],
-    "wed": [],
+    "wed": [
+      [
+        "21:00",
+        "ashraf_live"
+      ]
+    ],
     "thu": [
       [
         "18:00",
