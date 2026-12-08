@@ -179,6 +179,45 @@
       "icon": "gold",
       "emoji": "📈",
       "desc": "Analiza złota (XAU/USD) na żywo – kluczowe poziomy, scenariusze i plan na najbliższe godziny."
+    },
+    "bootcamp_d1": {
+      "who": "eric",
+      "title": [
+        "ŚWIĄTECZNY",
+        "BOOTCAMP",
+        "DZIEŃ 1:",
+        "SCALPING"
+      ],
+      "caption_title": "ŚWIĄTECZNY BOOTCAMP – DZIEŃ 1: MISTRZOSTWO SCALPINGU",
+      "icon": "chart",
+      "emoji": "🎄",
+      "desc": "Świąteczny Bootcamp z Ericem Lucasem – 3 sesje, które łączą scalping, system H4, psychologię i zarządzanie ryzykiem w jedną całość. Najwięcej wyniesiesz, będąc na wszystkich trzech."
+    },
+    "bootcamp_d2": {
+      "who": "eric",
+      "title": [
+        "ŚWIĄTECZNY",
+        "BOOTCAMP",
+        "DZIEŃ 2:",
+        "SYSTEM H4"
+      ],
+      "caption_title": "ŚWIĄTECZNY BOOTCAMP – DZIEŃ 2: SYSTEM H4",
+      "icon": "gold",
+      "emoji": "🎄",
+      "desc": "Świąteczny Bootcamp z Ericem Lucasem – 3 sesje, które łączą scalping, system H4, psychologię i zarządzanie ryzykiem w jedną całość. Najwięcej wyniesiesz, będąc na wszystkich trzech."
+    },
+    "bootcamp_d3": {
+      "who": "eric",
+      "title": [
+        "ŚWIĄTECZNY",
+        "BOOTCAMP",
+        "DZIEŃ 3:",
+        "PSYCHOLOGIA"
+      ],
+      "caption_title": "ŚWIĄTECZNY BOOTCAMP – DZIEŃ 3: PSYCHOLOGIA TRADINGU",
+      "icon": "brain",
+      "emoji": "🎄",
+      "desc": "Świąteczny Bootcamp z Ericem Lucasem – 3 sesje, które łączą scalping, system H4, psychologię i zarządzanie ryzykiem w jedną całość. Najwięcej wyniesiesz, będąc na wszystkich trzech."
     }
   },
   "weekly": {
@@ -252,6 +291,32 @@
       [
         "21:00",
         "podstawy_forex"
+      ]
+    ],
+    "2026-12-15": [
+      [
+        "18:00",
+        "bootcamp_d1"
+      ]
+    ],
+    "2026-12-16": [
+      [
+        "18:00",
+        "bootcamp_d2"
+      ],
+      [
+        "21:00",
+        "ashraf_live"
+      ]
+    ],
+    "2026-12-17": [
+      [
+        "18:00",
+        "bootcamp_d3"
+      ],
+      [
+        "21:00",
+        "backtesting"
       ]
     ]
   },
