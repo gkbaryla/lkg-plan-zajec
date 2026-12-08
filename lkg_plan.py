@@ -157,7 +157,7 @@ def sessions_for(date, cfg):
     for ch in cfg.get("changes", []):
         if ch["date"] == key:
             items = [x for x in items if not (x[0] == ch["time"] and x[1] == ch["session"])]
-        if ch.get("action") == "move" and ch.get("new_date") == key:
+        if ch.get("action") in ("move", "add") and ch.get("new_date") == key:
             items.append([ch["new_time"], ch["session"]])
     out = []
     for t, sid in sorted(items, key=lambda x: x[0]):
@@ -371,7 +371,8 @@ def change_poster(ch, cfg, out_path):
     s = cfg["sessions"][ch["session"]]; e = cfg["educators"][s["who"]]
     W = H = 1080
     moved = ch["action"] == "move"
-    hot = YEL if moved else RED
+    added = ch["action"] == "add"
+    hot = YEL if (moved or added) else RED
     GREY = np.array([150, 150, 150], np.float32)
     yy, xx = np.mgrid[0:H, 0:W]
     img = np.zeros((H, W, 3), np.float32) + 6
@@ -382,8 +383,8 @@ def change_poster(ch, cfg, out_path):
     sc = 46 / lg.shape[0]; lg = cv2.resize(lg, (round(lg.shape[1] * sc), 46), interpolation=cv2.INTER_AREA)
     a = lg[..., 3:] / 255; img[60:106, 70:70 + lg.shape[1]] = img[60:106, 70:70 + lg.shape[1]] * (1 - a) + lg[..., :3] * a
     put_text(img, "ZMIANA W GRAFIKU", fb, 24, W - 70, 71, GREY, "r")
-    put_text(img, "SESJA", fb, 30, W // 2, 160, GREY, "c")
-    put_text(img, "PRZENIESIONA" if moved else "ODWOŁANA", fb, 92, W // 2, 208, hot, "c", max_w=940)
+    put_text(img, "DODATKOWA SESJA" if ch["action"] == "add" else "SESJA", fb, 30, W // 2, 132 if ch["action"] == "add" else 160, GREY, "c")
+    put_text(img, "PRZENIESIONA" if moved else ("NA ŻYWO" if added else "ODWOŁANA"), fb, 92, W // 2, 208, hot, "c", max_w=940)
     R, cx, cy = 120, W // 2, 470
     disc = np.zeros((H, W), np.float32); cv2.circle(disc, (cx, cy), R, 1.0, -1, cv2.LINE_AA)
     dg = np.exp(-(((xx - cx) / 130.0) ** 2 + ((yy - cy - 50) / 130.0) ** 2))
@@ -398,6 +399,13 @@ def change_poster(ch, cfg, out_path):
     put_text(img, s["caption_title"], fi, 28, W // 2, 690, WHITE, "c", max_w=900)
     d0 = dt.date.fromisoformat(ch["date"])
     old = f"{DNI[d0.weekday()]} {d0.day}.{d0.month:02d} • {ch['time']}"
+    if added:
+        put_text(img, "TERMIN:", fb, 20, W // 2, 800, GREY, "c")
+        put_text(img, f"{old} (PL)", fb, 50, W // 2, 836, YEL, "c", max_w=940)
+        put_text(img, "DOŁĄCZ NA ŻYWO!", fb, 26, W // 2, 930, WHITE, "c")
+        img = theme_overlay(img, dt.datetime.now(ZoneInfo("Europe/Warsaw")).date())
+        cv2.imwrite(str(out_path), np.clip(img, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 93])
+        return out_path
     put_text(img, "BYŁO:", fb, 20, W // 2, 776, GREY, "c")
     w = put_text(img, old, fb, 34, W // 2, 812, GREY, "c")
     ln = np.zeros((H, W), np.float32); cv2.line(ln, (W // 2 - w // 2 - 8, 830), (W // 2 + w // 2 + 8, 830), 1.0, 4, cv2.LINE_AA)
@@ -417,7 +425,10 @@ def change_caption(ch, cfg):
     s = cfg["sessions"][ch["session"]]; e = cfg["educators"][s["who"]]
     d0 = dt.date.fromisoformat(ch["date"])
     old = f"{DNI[d0.weekday()].capitalize()}, {d0.day} {MIES[d0.month-1].lower()} • {ch['time']}"
-    if ch["action"] == "move":
+    if ch["action"] == "add":
+        L = ["📢 DODATKOWA SESJA NA ŻYWO!", "", f"{s['emoji']} {s['caption_title']}", f"{e['role']} {e['full']}", "",
+             f"📅 {old} (PL)", "", s["desc"], "", f"🔗 {e['link']}", "", "Przypomnienia wyślemy godzinę i 5 minut przed startem. Do zobaczenia! 🔥"]
+    elif ch["action"] == "move":
         d1 = dt.date.fromisoformat(ch["new_date"])
         new = f"{DNI[d1.weekday()].capitalize()}, {d1.day} {MIES[d1.month-1].lower()} • {ch['new_time']} (PL)"
         L = ["📢 ZMIANA TERMINU SESJI", "", f"{s['emoji']} {s['caption_title']}", f"{e['role']} {e['full']}", "",

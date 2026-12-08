@@ -221,6 +221,17 @@
       "emoji": "🎄",
       "desc": "Świąteczny Bootcamp z Ericem Lucasem – 3 sesje, które łączą scalping, system H4, psychologię i zarządzanie ryzykiem w jedną całość. Najwięcej wyniesiesz, będąc na wszystkich trzech.",
       "h1_image": "bootcamp_d3.jpg"
+    },
+    "wieslaw_live": {
+      "who": "wieslaw",
+      "title": [
+        "SESJA",
+        "LIVE"
+      ],
+      "caption_title": "SESJA LIVE Z WIESŁAWEM",
+      "icon": "chart",
+      "emoji": "🎙️",
+      "desc": "Sesja na żywo z Wiesławem – rynek, pytania i praktyka tradingu."
     }
   },
   "weekly": {
@@ -373,6 +384,15 @@
       "time": "21:00",
       "session": "analiza",
       "action": "cancel"
+    },
+    {
+      "id": "2026-12-09-wieslaw-live-2000",
+      "date": "2026-12-09",
+      "time": "20:00",
+      "session": "wieslaw_live",
+      "action": "add",
+      "new_date": "2026-12-09",
+      "new_time": "20:00"
     }
   ],
   "theme": [
