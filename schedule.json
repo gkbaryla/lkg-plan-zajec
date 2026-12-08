@@ -191,7 +191,8 @@
       "caption_title": "ŚWIĄTECZNY BOOTCAMP – DZIEŃ 1: MISTRZOSTWO SCALPINGU",
       "icon": "chart",
       "emoji": "🎄",
-      "desc": "Świąteczny Bootcamp z Ericem Lucasem – 3 sesje, które łączą scalping, system H4, psychologię i zarządzanie ryzykiem w jedną całość. Najwięcej wyniesiesz, będąc na wszystkich trzech."
+      "desc": "Świąteczny Bootcamp z Ericem Lucasem – 3 sesje, które łączą scalping, system H4, psychologię i zarządzanie ryzykiem w jedną całość. Najwięcej wyniesiesz, będąc na wszystkich trzech.",
+      "h1_image": "bootcamp_d1.jpg"
     },
     "bootcamp_d2": {
       "who": "eric",
@@ -204,7 +205,8 @@
       "caption_title": "ŚWIĄTECZNY BOOTCAMP – DZIEŃ 2: SYSTEM H4",
       "icon": "gold",
       "emoji": "🎄",
-      "desc": "Świąteczny Bootcamp z Ericem Lucasem – 3 sesje, które łączą scalping, system H4, psychologię i zarządzanie ryzykiem w jedną całość. Najwięcej wyniesiesz, będąc na wszystkich trzech."
+      "desc": "Świąteczny Bootcamp z Ericem Lucasem – 3 sesje, które łączą scalping, system H4, psychologię i zarządzanie ryzykiem w jedną całość. Najwięcej wyniesiesz, będąc na wszystkich trzech.",
+      "h1_image": "bootcamp_d2.jpg"
     },
     "bootcamp_d3": {
       "who": "eric",
@@ -217,7 +219,8 @@
       "caption_title": "ŚWIĄTECZNY BOOTCAMP – DZIEŃ 3: PSYCHOLOGIA TRADINGU",
       "icon": "brain",
       "emoji": "🎄",
-      "desc": "Świąteczny Bootcamp z Ericem Lucasem – 3 sesje, które łączą scalping, system H4, psychologię i zarządzanie ryzykiem w jedną całość. Najwięcej wyniesiesz, będąc na wszystkich trzech."
+      "desc": "Świąteczny Bootcamp z Ericem Lucasem – 3 sesje, które łączą scalping, system H4, psychologię i zarządzanie ryzykiem w jedną całość. Najwięcej wyniesiesz, będąc na wszystkich trzech.",
+      "h1_image": "bootcamp_d3.jpg"
     }
   },
   "weekly": {

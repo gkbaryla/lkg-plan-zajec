@@ -443,7 +443,12 @@ def build(ev, out):
         make_poster(date, items, jpg)
         cap = make_caption(date, items)
     else:
-        make_reminder_poster(date, items[0], kind, jpg)
+        custom = items[0][2].get("h1_image") if kind == "h1" else None
+        if custom and (A / custom).exists():
+            import shutil
+            shutil.copy(A / custom, jpg)
+        else:
+            make_reminder_poster(date, items[0], kind, jpg)
         cap = make_reminder_caption(kind, items[0])
     (out / f"LKG_{key}.txt").write_text(cap, encoding="utf-8")
     return jpg, cap
