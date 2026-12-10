@@ -403,6 +403,13 @@
       "new_date": "2026-12-09",
       "new_time": "20:15",
       "_note": "tylko dla panelu: przycisk Dołącz (pokój czwartkowy) dla dodatkowej sesji"
+    },
+    {
+      "id": "2026-12-10-gold-eric-cancel",
+      "date": "2026-12-10",
+      "time": "18:00",
+      "session": "gold",
+      "action": "cancel"
     }
   ],
   "theme": [
