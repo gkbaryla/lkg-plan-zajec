@@ -4,7 +4,7 @@ on:
     inputs:
       image: {description: "Ścieżka grafiki w repo", required: true}
       caption: {description: "Ścieżka pliku z opisem w repo", required: true}
-      thread: {description: "ID tematu w grupie LKG ACADEMY", required: true}
+      thread: {description: "ID tematu (5 = WAŻNE INFORMACJE, 7 = GRAFIK ZAJĘĆ)", required: true, default: "5"}
 jobs:
   send:
     runs-on: ubuntu-latest
