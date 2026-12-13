@@ -410,6 +410,15 @@
       "time": "18:00",
       "session": "gold",
       "action": "cancel"
+    },
+    {
+      "id": "2026-12-13-team_call-1797139355713",
+      "date": "2026-12-13",
+      "time": "20:00",
+      "session": "team_call",
+      "action": "move",
+      "new_date": "2026-12-13",
+      "new_time": "19:00"
     }
   ],
   "theme": [
