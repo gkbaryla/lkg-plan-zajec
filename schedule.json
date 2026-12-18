@@ -426,6 +426,15 @@
       "time": "18:00",
       "session": "ilija_mindset",
       "action": "cancel"
+    },
+    {
+      "id": "2026-12-17-backtesting-to-1812",
+      "date": "2026-12-17",
+      "time": "21:00",
+      "session": "backtesting",
+      "action": "move",
+      "new_date": "2026-12-18",
+      "new_time": "21:00"
     }
   ],
   "theme": [
