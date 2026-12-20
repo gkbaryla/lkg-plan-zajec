@@ -232,6 +232,20 @@
       "icon": "chart",
       "emoji": "🎙️",
       "desc": "Sesja na żywo z Wiesławem – rynek, pytania i praktyka tradingu."
+    },
+    "wmc_december3": {
+      "who": "wmc",
+      "title": [
+        "SERIA",
+        "GRUDNIOWA",
+        "DZIEŃ 3"
+      ],
+      "caption_title": "SERIA GRUDNIOWA – DZIEŃ 3: SEKRETY TRADINGU",
+      "icon": "chart",
+      "emoji": "🎄",
+      "thumb": "wmc_december3.jpg",
+      "h1_image": "wmc_december3.jpg",
+      "desc": "Ekskluzywne spostrzeżenia z mojej historii, żeby dać Ci szerszą perspektywę:\n• Jak wycisnąć maksimum z WiFi Money\n• Jak podnieść swoje umiejętności tradingowe\n• Sekrety tradingu i cenne wskazówki\nBądź podłączony 📈📉"
     }
   },
   "weekly": {
@@ -435,6 +449,22 @@
       "action": "move",
       "new_date": "2026-12-18",
       "new_time": "21:00"
+    },
+    {
+      "id": "2026-12-20-team_call-cancel",
+      "date": "2026-12-20",
+      "time": "20:00",
+      "session": "team_call",
+      "action": "cancel"
+    },
+    {
+      "id": "2026-12-20-wmc-day3",
+      "date": "2026-12-20",
+      "time": "20:00",
+      "session": "wmc_december3",
+      "action": "add",
+      "new_date": "2026-12-20",
+      "new_time": "20:00"
     }
   ],
   "theme": [

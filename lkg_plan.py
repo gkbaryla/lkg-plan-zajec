@@ -99,22 +99,42 @@ def make_card(sess, edu, time_str):
     glow = np.exp(-(((xx - 170) / 150.0) ** 2 + ((yy - 150) / 120.0) ** 2)) * 0.85
     glow *= inner
     rgb = rgb * (1 - glow[..., None]) + np.array([0, 150, 255], np.float32) * glow[..., None]
-    # portrait
-    p = cv2.imread(str(A / edu["photo"]), cv2.IMREAD_UNCHANGED).astype(np.float32)
-    ph = 212
-    s = ph / p.shape[0]
-    p = cv2.resize(p, (round(p.shape[1] * s), ph), interpolation=cv2.INTER_AREA)
-    pw = p.shape[1]
-    if pw > 290:
-        cx = pw // 2
-        p = p[:, cx - 145:cx + 145].copy()
-        pw = 290
-        fade = np.clip(np.minimum(np.arange(pw), pw - 1 - np.arange(pw)) / 40.0, 0, 1)
-        p[..., 3] *= fade[None, :]
-    px, py = 175 - pw // 2, H - 10 - ph
-    pa = p[..., 3] / 255 * inner[py:py + ph, px:px + pw]
-    region = rgb[py:py + ph, px:px + pw]
-    region[:] = region * (1 - pa[..., None]) + p[..., :3] * pa[..., None]
+    # thumbnail (session poster) instead of portrait
+    if sess.get("thumb") and (A / sess["thumb"]).exists():
+        t = cv2.imread(str(A / sess["thumb"])).astype(np.float32)
+        th = 178; tw = round(t.shape[1] * th / t.shape[0])
+        t = cv2.resize(t, (tw, th), interpolation=cv2.INTER_AREA)
+        ma = np.zeros((th, tw), np.uint8)
+        cv2.rectangle(ma, (8, 0), (tw - 9, th - 1), 255, -1); cv2.rectangle(ma, (0, 8), (tw - 1, th - 9), 255, -1)
+        for cx_, cy_ in ((8, 8), (tw - 9, 8), (8, th - 9), (tw - 9, th - 9)):
+            cv2.circle(ma, (cx_, cy_), 8, 255, -1, cv2.LINE_AA)
+        ta = ma.astype(np.float32)[..., None] / 255
+        tx, ty = 175 - tw // 2, H // 2 - th // 2
+        reg = rgb[ty:ty + th, tx:tx + tw]
+        reg[:] = reg * (1 - ta) + t * ta
+        ring = np.zeros((th + 6, tw + 6), np.uint8)
+        cv2.rectangle(ring, (1, 1), (tw + 4, th + 4), 255, 2, cv2.LINE_AA)
+        ra = ring.astype(np.float32)[..., None] / 255
+        reg2 = rgb[ty - 3:ty + th + 3, tx - 3:tx + tw + 3]
+        reg2[:] = reg2 * (1 - ra) + YEL * ra
+        p = None
+    else:
+        p = cv2.imread(str(A / edu["photo"]), cv2.IMREAD_UNCHANGED).astype(np.float32)
+    if p is not None:
+      ph = 212
+      s = ph / p.shape[0]
+      p = cv2.resize(p, (round(p.shape[1] * s), ph), interpolation=cv2.INTER_AREA)
+      pw = p.shape[1]
+      if pw > 290:
+          cx = pw // 2
+          p = p[:, cx - 145:cx + 145].copy()
+          pw = 290
+          fade = np.clip(np.minimum(np.arange(pw), pw - 1 - np.arange(pw)) / 40.0, 0, 1)
+          p[..., 3] *= fade[None, :]
+      px, py = 175 - pw // 2, H - 10 - ph
+      pa = p[..., 3] / 255 * inner[py:py + ph, px:px + pw]
+      region = rgb[py:py + ph, px:px + pw]
+      region[:] = region * (1 - pa[..., None]) + p[..., :3] * pa[..., None]
     # names
     fb = FB()
     nx = 405
