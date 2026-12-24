@@ -489,6 +489,13 @@
       "time": "18:00",
       "session": "gold",
       "action": "cancel"
+    },
+    {
+      "id": "2026-12-24-backtesting-cancel",
+      "date": "2026-12-24",
+      "time": "21:00",
+      "session": "backtesting",
+      "action": "cancel"
     }
   ],
   "theme": [
