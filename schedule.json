@@ -496,6 +496,13 @@
       "time": "21:00",
       "session": "backtesting",
       "action": "cancel"
+    },
+    {
+      "id": "2026-12-27-ilija-cancel",
+      "date": "2026-12-27",
+      "time": "18:00",
+      "session": "ilija_mindset",
+      "action": "cancel"
     }
   ],
   "theme": [
